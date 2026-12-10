@@ -1,17 +1,16 @@
 package api;
 
 import io.qameta.allure.Step;
-import models.login.LoginBodyModel;
-import models.login.SuccessfulLoginResponseModel;
-import models.login.WrongCredentialsLoginResponseModel;
+import models.login.*;
 import models.logout.LogoutBodyModel;
+import models.logout.WrongNonLoginUserLogoutRsModel;
+import models.logout.WrongTokenLogoutRsModel;
+
+import java.util.Map;
 
 import static io.restassured.RestAssured.given;
-import static specs.login.LoginSpec.loginRequestSpec;
-import static specs.login.LoginSpec.successfulLoginResponseSpec;
-import static specs.login.LoginSpec.wrongCredentialsLoginResponseSpec;
-import static specs.logout.LogoutSpec.logoutRequestSpec;
-import static specs.logout.LogoutSpec.successfulLogoutResponseSpec;
+import static specs.login.LoginSpec.*;
+import static specs.logout.LogoutSpec.*;
 
 public class AuthApiClient {
 
@@ -49,6 +48,28 @@ public class AuthApiClient {
                 .as(WrongCredentialsLoginResponseModel.class);
     }
 
+    public WrongBodyLoginResponseModel loginWrongBody(LoginAnyBodyModel loginBody) {
+        return given(loginRequestSpec)
+                .body(loginBody)
+                .when()
+                .post("/auth/token/")
+                .then()
+                .spec(wrongBodyLoginResponseSpec)
+                .extract()
+                .as(WrongBodyLoginResponseModel.class);
+    }
+
+    public WrongCredentialsLoginResponseModel loginXmlContentType(String xmlBody) {
+        return given(loginRequestXmlSpec)
+                .body(xmlBody)
+                .when()
+                .post("/auth/token/")
+                .then()
+                .spec(wrongContentTypeLoginResponseSpec)
+                .extract()
+                .as(WrongCredentialsLoginResponseModel.class);
+    }
+
     @Step("Отправка запроса logout")
     public void logout(LogoutBodyModel logoutBody) {
         given(logoutRequestSpec)
@@ -57,6 +78,39 @@ public class AuthApiClient {
                 .post("/auth/logout/")
                 .then()
                 .spec(successfulLogoutResponseSpec);
+    }
+
+    public WrongNonLoginUserLogoutRsModel logoutWithNonLoginUser(LogoutBodyModel logoutBody) {
+        return given(logoutRequestSpec)
+                .body(logoutBody)
+                .when()
+                .post("/auth/logout/")
+                .then()
+                .spec(errorNonLoginUserLogoutResponseSpec)
+                .extract()
+                .as(WrongNonLoginUserLogoutRsModel.class);
+    }
+
+    public WrongTokenLogoutRsModel logoutWithBlankToken(LogoutBodyModel logoutBody) {
+        return given(logoutRequestSpec)
+                .body(logoutBody)
+                .when()
+                .post("/auth/logout/")
+                .then()
+                .spec(errorBlankTokenLogoutRsSpec)
+                .extract()
+                .as(WrongTokenLogoutRsModel.class);
+    }
+
+    public WrongTokenLogoutRsModel logoutBodyWithOtherFields(Map<String, String> logoutBody) {
+        return given(logoutRequestSpec)
+                .body(logoutBody)
+                .when()
+                .post("/auth/logout/")
+                .then()
+                .spec(errorBodyWithOtherFieldsLogoutRsSpec)
+                .extract()
+                .as(WrongTokenLogoutRsModel.class);
     }
 }
 

@@ -1,14 +1,11 @@
 package tests;
 
-import models.registration.ExistingUserResponseModel;
-import models.registration.RegistrationBodyModel;
-import models.registration.SuccessfulRegistrationResponseModel;
+import models.registration.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static tests.TestData.REGISTRATION_EXISTING_USER_ERROR;
-import static tests.TestData.REGISTRATION_IP_REGEXP;
+import static tests.TestData.*;
 
 public class RegistrationTests extends TestBase {
 
@@ -26,8 +23,7 @@ public class RegistrationTests extends TestBase {
     public void successfulRegistrationTest() {
         RegistrationBodyModel registrationData = new RegistrationBodyModel(username, password);
 
-        SuccessfulRegistrationResponseModel registrationResponse =
-                api.users.register(registrationData);
+        SuccessfulRegistrationResponseModel registrationResponse = api.users.register(registrationData);
 
         assertThat(registrationResponse.id()).isGreaterThan(0);
         assertThat(registrationResponse.username()).isEqualTo(username);
@@ -42,19 +38,44 @@ public class RegistrationTests extends TestBase {
     public void existingUserWrongRegistrationTest() {
         RegistrationBodyModel registrationData = new RegistrationBodyModel(username, password);
 
-        SuccessfulRegistrationResponseModel firstRegistrationResponse =
-                api.users.register(registrationData);
+        SuccessfulRegistrationResponseModel firstRegistrationResponse = api.users.register(registrationData);
 
         assertThat(firstRegistrationResponse.username()).isEqualTo(username);
 
-        ExistingUserResponseModel secondRegistrationResponse =
-                api.users.registerExistingUser(registrationData);
+        ExistingUserResponseModel secondRegistrationResponse = api.users.registerExistingUser(registrationData);
 
-        String expectedError = REGISTRATION_EXISTING_USER_ERROR;
-        String actualError = secondRegistrationResponse.username().get(0);
-        assertThat(actualError).isEqualTo(expectedError);
+        String actualError = secondRegistrationResponse.username().getFirst();
+        assertThat(actualError).isEqualTo(REGISTRATION_EXISTING_USER_ERROR);
     }
 
-    // todo add more negative tests
+    // todo add more negative
+    @Test
+    public void errorWithVeryBigUserRegistrationTest() {
+        RegistrationAnyBodyModel registrationData = new RegistrationAnyBodyModel(REGISTRATION_VERY_BIG_NAME, password);
 
+        WrongBodyRegistrationRsModel registrationResponse = api.users.registerWithWrongBody(registrationData);
+
+        String actualDetailError = registrationResponse.username().getFirst();
+        assertThat(actualDetailError).matches(PATTERN_VERY_BIG_FIELD);
+    }
+
+    @Test
+    public void errorWithIncorrectTypePasswordRegistrationTest() {
+        RegistrationAnyBodyModel registrationData = new RegistrationAnyBodyModel(username, false);
+
+        WrongBodyRegistrationRsModel registrationResponse = api.users.registerWithWrongBody(registrationData);
+
+        String actualDetailError = registrationResponse.password().getFirst();
+        assertThat(actualDetailError).isEqualTo(WRONG_FIELD_TYPE_NOT_VALID);
+    }
+
+    @Test
+    public void errorWithVeryBigPasswordRegistrationTest() {
+        RegistrationAnyBodyModel registrationData = new RegistrationAnyBodyModel(username, REGISTRATION_VERY_BIG_PASSWORD);
+
+        WrongBodyRegistrationRsModel registrationResponse = api.users.registerWithWrongBody(registrationData);
+
+        String actualDetailError = registrationResponse.password().getFirst();
+        assertThat(actualDetailError).matches(PATTERN_VERY_BIG_FIELD);
+    }
 }
