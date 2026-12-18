@@ -28,4 +28,6 @@ public class TestData {
 
     public static final String LOGOUT_DETAIL_INVALID_TOKEN = "Token is invalid";
     public static final String LOGOUT_DETAIL_INVALID_CODE = "token_not_valid";
+
+    public static final String NOT_VALID_ACCESS_TOKEN = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlI12";
 }
