@@ -9,6 +9,8 @@ import models.logout.WrongTokenLogoutRsModel;
 import java.util.Map;
 
 import static io.restassured.RestAssured.given;
+import static specs.BaseSpec.baseRequestSpec;
+import static specs.BaseSpec.baseRequestXmlSpec;
 import static specs.login.LoginSpec.*;
 import static specs.logout.LogoutSpec.*;
 
@@ -16,7 +18,7 @@ public class AuthApiClient {
 
     @Step("POST /auth/token/ | Авторизация и получение токенов")
     public SuccessfulLoginResponseModel login(LoginBodyModel loginBody) {
-        return given(loginRequestSpec)
+        return given(baseRequestSpec)
                 .body(loginBody)
                 .when()
                 .post("/auth/token/")
@@ -26,9 +28,9 @@ public class AuthApiClient {
                 .as(SuccessfulLoginResponseModel.class);
     }
 
-    @Step("POST /auth/token/ | Авторизация и получение токена")
-    public String loginAndGetRefreshToken(LoginBodyModel loginBody) {
-        return given(loginRequestSpec)
+    @Step("POST /auth/token/ | Авторизация и получение токена access")
+    public String loginAndGetAccessToken(LoginBodyModel loginBody) {
+        return given(baseRequestSpec)
                 .body(loginBody)
                 .when()
                 .post("/auth/token/")
@@ -38,9 +40,21 @@ public class AuthApiClient {
                 .path("access");
     }
 
+    @Step("POST /auth/token/ | Авторизация и получение токена refresh")
+    public String loginAndGetRefreshToken(LoginBodyModel loginBody) {
+        return given(baseRequestSpec)
+                .body(loginBody)
+                .when()
+                .post("/auth/token/")
+                .then()
+                .spec(successfulLoginResponseSpec)
+                .extract()
+                .path("refresh");
+    }
+
     @Step("POST /auth/token/ | Авторизация с некорректными кредами")
     public WrongCredentialsLoginResponseModel loginWrongCredentials(LoginBodyModel loginBody) {
-        return given(loginRequestSpec)
+        return given(baseRequestSpec)
                 .body(loginBody)
                 .when()
                 .post("/auth/token/")
@@ -52,7 +66,7 @@ public class AuthApiClient {
 
     @Step("POST /auth/token/ | Авторизация с некорректным телом запроса")
     public WrongBodyLoginResponseModel loginWrongBody(LoginAnyBodyModel loginBody) {
-        return given(loginRequestSpec)
+        return given(baseRequestSpec)
                 .body(loginBody)
                 .when()
                 .post("/auth/token/")
@@ -64,7 +78,7 @@ public class AuthApiClient {
 
     @Step("POST /auth/token/ | Авторизация с xml-контентом")
     public WrongCredentialsLoginResponseModel loginXmlContentType(String xmlBody) {
-        return given(loginRequestXmlSpec)
+        return given(baseRequestXmlSpec)
                 .body(xmlBody)
                 .when()
                 .post("/auth/token/")
@@ -76,7 +90,7 @@ public class AuthApiClient {
 
     @Step("POST /auth/logout/ | Отправка запроса logout")
     public void logout(LogoutBodyModel logoutBody) {
-        given(logoutRequestSpec)
+        given(baseRequestSpec)
                 .body(logoutBody)
                 .when()
                 .post("/auth/logout/")
@@ -86,7 +100,7 @@ public class AuthApiClient {
 
     @Step("POST /auth/logout/ | Отправка запроса с неавторизованным пользователем")
     public WrongNonLoginUserLogoutRsModel logoutWithNonLoginUser(LogoutBodyModel logoutBody) {
-        return given(logoutRequestSpec)
+        return given(baseRequestSpec)
                 .body(logoutBody)
                 .when()
                 .post("/auth/logout/")
@@ -98,7 +112,7 @@ public class AuthApiClient {
 
     @Step("POST /auth/logout/ | Отправка запроса с пустым токеном")
     public WrongTokenLogoutRsModel logoutWithBlankToken(LogoutBodyModel logoutBody) {
-        return given(logoutRequestSpec)
+        return given(baseRequestSpec)
                 .body(logoutBody)
                 .when()
                 .post("/auth/logout/")
@@ -110,7 +124,7 @@ public class AuthApiClient {
 
     @Step("POST /auth/logout/ | Отправка запроса с другими полями")
     public WrongTokenLogoutRsModel logoutBodyWithOtherFields(Map<String, String> logoutBody) {
-        return given(logoutRequestSpec)
+        return given(baseRequestSpec)
                 .body(logoutBody)
                 .when()
                 .post("/auth/logout/")

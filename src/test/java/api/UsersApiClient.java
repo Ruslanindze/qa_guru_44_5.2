@@ -13,7 +13,7 @@ public class UsersApiClient {
 
     @Step("POST /users/register/ | Регистрация пользователя")
     public SuccessfulRegistrationResponseModel register(RegistrationBodyModel body) {
-        return given(registrationRequestSpec)
+        return given(baseRequestSpec)
                 .body(body)
                 .when()
                 .post("/users/register/")
@@ -25,7 +25,7 @@ public class UsersApiClient {
 
     @Step("POST /users/register/ | Регистрация существующего пользователя")
     public ExistingUserResponseModel registerExistingUser(RegistrationBodyModel body) {
-        return given(registrationRequestSpec)
+        return given(baseRequestSpec)
                 .body(body)
                 .when()
                 .post("/users/register/")
@@ -37,7 +37,7 @@ public class UsersApiClient {
 
     @Step("POST /users/register/ | Регистрация с ошибочным телом запроса")
     public WrongBodyRegistrationRsModel registerWithWrongBody(RegistrationAnyBodyModel body) {
-        return given(registrationRequestSpec)
+        return given(baseRequestSpec)
                 .body(body)
                 .when()
                 .post("/users/register/")
@@ -80,7 +80,7 @@ public class UsersApiClient {
                 .when()
                 .put("/users/me/")
                 .then()
-                .spec(badRqFieldUpdateRsSpec(token, field))
+                .spec(badRqFieldUpdateRsSpec(field))
                 .extract()
                 .as(BadFullUpdateUserWithoutReqFieldRs.class);
     }
@@ -106,7 +106,7 @@ public class UsersApiClient {
                 .when()
                 .patch("/users/me/")
                 .then()
-                .spec(badPartUpdateRsSpec)
+                .spec(badTokenPartUpdateRsSpec)
                 .extract()
                 .as(BadPartUpdateUserWithInvalidTokenRs.class);
     }

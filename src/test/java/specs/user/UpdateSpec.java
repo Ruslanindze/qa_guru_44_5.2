@@ -33,7 +33,7 @@ public class UpdateSpec {
                     "schemas/user/update_rs_wihtout_token_shema.json"))
             .build();
 
-    public static ResponseSpecification badRqFieldUpdateRsSpec(String bearerToken, String field) {
+    public static ResponseSpecification badRqFieldUpdateRsSpec(String field) {
         return new ResponseSpecBuilder()
                 .log(ALL)
                 .expectStatusCode(400)
@@ -48,7 +48,7 @@ public class UpdateSpec {
                     "schemas/user/part_update_user_rs_schema.json"))
             .build();
 
-    public static ResponseSpecification badPartUpdateRsSpec = new ResponseSpecBuilder()
+    public static ResponseSpecification badTokenPartUpdateRsSpec = new ResponseSpecBuilder()
             .log(ALL)
             .expectStatusCode(401)
             .expectBody(matchesJsonSchemaInClasspath(

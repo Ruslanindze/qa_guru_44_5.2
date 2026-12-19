@@ -30,4 +30,17 @@ public class TestData {
     public static final String LOGOUT_DETAIL_INVALID_CODE = "token_not_valid";
 
     public static final String NOT_VALID_ACCESS_TOKEN = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlI12";
+
+    public static final String FULL_UPD_FIRST_NAME = "Sergei";
+    public static final String FULL_UPD_LAST_NAME = "Nechaev";
+    public static final String FULL_UPD_EMAIL = "s.nechaev@atomic.com";
+    public static final String PART_UPD_FIRST_NAME = "Sergei";
+    public static final String PART_UPD_EMAIL = "l.nechaev@atomic.com";
+    public static final String UPD_DETAIL_INVALID_TOKEN = "Given token not valid for any token type";
+    public static final String UPD_DETAIL_INVALID_CODE = "token_not_valid";
+    public static final String MESSAGE_TOKEN_CLASS = "AccessToken";
+    public static final String MESSAGE_TOKEN_TYPE = "access";
+    public static final String M_MESSAGE_INVALID_TOKEN = "Token is invalid";
+    public static final String FULL_UPD_AUTH_NOT_PROVIDED = "Authentication credentials were not provided.";
+    public static final String FULL_UPD_REQ_FIELD_NULL = "This field may not be null.";
 }

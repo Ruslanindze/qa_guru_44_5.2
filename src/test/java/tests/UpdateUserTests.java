@@ -11,7 +11,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static tests.TestData.NOT_VALID_ACCESS_TOKEN;
+import static tests.TestData.*;
 
 public class UpdateUserTests extends TestBase {
     String username;
@@ -25,7 +25,7 @@ public class UpdateUserTests extends TestBase {
         password = "pass_" + System.currentTimeMillis();
 
         api.users.register(new RegistrationBodyModel(username, password));
-        accessToken = api.auth.loginAndGetRefreshToken(new LoginBodyModel(username, password));
+        accessToken = api.auth.loginAndGetAccessToken(new LoginBodyModel(username, password));
     }
 
     @Nested
@@ -35,9 +35,9 @@ public class UpdateUserTests extends TestBase {
         public void successFullUpdateUser() {
             FullUpdateUserRqBodyModel rqBody = FullUpdateUserRqBodyModel.builder()
                     .withUsername(username)
-                    .withFirstName("Sergei")
-                    .withLastName("Nechaev")
-                    .withEmail("s.nechaev@atomic.com")
+                    .withFirstName(FULL_UPD_FIRST_NAME)
+                    .withLastName(FULL_UPD_LAST_NAME)
+                    .withEmail(FULL_UPD_EMAIL)
                     .build();
             FullUpdateUserRsBodyModel response = api.users.fullUpdateUser(accessToken, rqBody);
 
@@ -51,13 +51,13 @@ public class UpdateUserTests extends TestBase {
         public void errorFullUpdateUserWithoutBearerToken() {
             FullUpdateUserRqBodyModel rqBody = FullUpdateUserRqBodyModel.builder()
                     .withUsername(username)
-                    .withFirstName("Sergei")
-                    .withLastName("Nechaev")
-                    .withEmail("s.nechaev@atomic.com")
+                    .withFirstName(FULL_UPD_FIRST_NAME)
+                    .withLastName(FULL_UPD_LAST_NAME)
+                    .withEmail(FULL_UPD_EMAIL)
                     .build();
             BadFullUpdateUserWithoutTokenRs response = api.users.fullUpdateUserWithoutBearerToken(rqBody);
 
-            assertThat(response.detail()).isEqualTo("Authentication credentials were not provided.");
+            assertThat(response.detail()).isEqualTo(FULL_UPD_AUTH_NOT_PROVIDED);
         }
 
 
@@ -66,16 +66,16 @@ public class UpdateUserTests extends TestBase {
         public void errorFullUpdateUserWithoutRequiredField(String field) {
             FullUpdateUserRqBodyModel rqBody = FullUpdateUserRqBodyModel.builder()
                     .withUsername(username)
-                    .withFirstName("Sergei")
-                    .withLastName("Nechaev")
-                    .withEmail("s.nechaev@atomic.com")
+                    .withFirstName(FULL_UPD_FIRST_NAME)
+                    .withLastName(FULL_UPD_LAST_NAME)
+                    .withEmail(FULL_UPD_EMAIL)
                     .build();
             // Обнуляем поле
             rqBody.setFieldByName(field, null);
 
             BadFullUpdateUserWithoutReqFieldRs response = api.users.fullUpdateUserWithoutRequiredField(accessToken, rqBody, field);
 
-            assertThat(response.getFieldByName(field).getFirst()).isEqualTo("This field may not be null.");
+            assertThat(response.getFieldByName(field).getFirst()).isEqualTo(FULL_UPD_REQ_FIELD_NULL);
         }
     }
 
@@ -87,16 +87,16 @@ public class UpdateUserTests extends TestBase {
             // Предустановка
             FullUpdateUserRqBodyModel rqBodyFullUpdate = FullUpdateUserRqBodyModel.builder()
                     .withUsername(username)
-                    .withFirstName("Sergei")
-                    .withLastName("Nechaev")
-                    .withEmail("s.nechaev@atomic.com")
+                    .withFirstName(FULL_UPD_FIRST_NAME)
+                    .withLastName(FULL_UPD_LAST_NAME)
+                    .withEmail(FULL_UPD_EMAIL)
                     .build();
             api.users.fullUpdateUser(accessToken, rqBodyFullUpdate);
 
             // Тестовое воздействие
             PartUpdateUserRqBodyModel rqBodyPartUpdate = PartUpdateUserRqBodyModel.builder()
-                    .withFirstName("Leonid")
-                    .withEmail("l.nechaev@atomic.com")
+                    .withFirstName(PART_UPD_FIRST_NAME)
+                    .withEmail(PART_UPD_EMAIL)
                     .build();
             PartUpdateUserRsBodyModel response = api.users.partUpdateUser(accessToken, rqBodyPartUpdate);
 
@@ -113,9 +113,9 @@ public class UpdateUserTests extends TestBase {
             // Предустановка
             FullUpdateUserRqBodyModel rqBodyFullUpdate = FullUpdateUserRqBodyModel.builder()
                     .withUsername(username)
-                    .withFirstName("Sergei")
-                    .withLastName("Nechaev")
-                    .withEmail("s.nechaev@atomic.com")
+                    .withFirstName(FULL_UPD_FIRST_NAME)
+                    .withLastName(FULL_UPD_LAST_NAME)
+                    .withEmail(FULL_UPD_EMAIL)
                     .build();
             api.users.fullUpdateUser(accessToken, rqBodyFullUpdate);
 
@@ -134,9 +134,9 @@ public class UpdateUserTests extends TestBase {
         public void errorPartUpdateUserWithInvalidToken() {
             FullUpdateUserRqBodyModel rqBodyFullUpdate = FullUpdateUserRqBodyModel.builder()
                     .withUsername(username)
-                    .withFirstName("Sergei")
-                    .withLastName("Nechaev")
-                    .withEmail("s.nechaev@atomic.com")
+                    .withFirstName(FULL_UPD_FIRST_NAME)
+                    .withLastName(FULL_UPD_LAST_NAME)
+                    .withEmail(FULL_UPD_EMAIL)
                     .build();
             api.users.fullUpdateUser(accessToken, rqBodyFullUpdate);
 
@@ -146,13 +146,13 @@ public class UpdateUserTests extends TestBase {
                     .partUpdateUserWithInvalidToken(NOT_VALID_ACCESS_TOKEN, rqBodyPartUpdate);
 
             // Проверка тела ответа с ошибкой
-            assertThat(response.getDetail()).isEqualTo("Given token not valid for any token type");
-            assertThat(response.getCode()).isEqualTo("token_not_valid");
+            assertThat(response.getDetail()).isEqualTo(UPD_DETAIL_INVALID_TOKEN);
+            assertThat(response.getCode()).isEqualTo(UPD_DETAIL_INVALID_CODE);
 
             BadPartUpdateUserWithInvalidTokenRs.Message message = response.getMessages().getFirst();
-            assertThat(message.getTokenClass()).isEqualTo("AccessToken");
-            assertThat(message.getTokenType()).isEqualTo("access");
-            assertThat(message.getMessage()).isEqualTo("Token is invalid");
+            assertThat(message.getTokenClass()).isEqualTo(MESSAGE_TOKEN_CLASS);
+            assertThat(message.getTokenType()).isEqualTo(MESSAGE_TOKEN_TYPE);
+            assertThat(message.getMessage()).isEqualTo(M_MESSAGE_INVALID_TOKEN);
         }
     }
 }
