@@ -4,6 +4,7 @@ import models.login.LoginBodyModel;
 import models.logout.LogoutBodyModel;
 import models.logout.WrongNonLoginUserLogoutRsModel;
 import models.logout.WrongTokenLogoutRsModel;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.Map;
@@ -11,6 +12,7 @@ import java.util.Map;
 import static org.assertj.core.api.Assertions.assertThat;
 import static tests.TestData.*;
 
+@Tag("qa.guru")
 public class LogoutTests extends TestBase {
 
     @Test

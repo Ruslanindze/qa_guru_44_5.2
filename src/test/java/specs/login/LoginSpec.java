@@ -2,11 +2,13 @@ package specs.login;
 
 import io.restassured.builder.ResponseSpecBuilder;
 import io.restassured.specification.ResponseSpecification;
+import org.junit.jupiter.api.Tag;
 
 import static io.restassured.filter.log.LogDetail.ALL;
 import static io.restassured.module.jsv.JsonSchemaValidator.matchesJsonSchemaInClasspath;
 import static org.hamcrest.Matchers.notNullValue;
 
+@Tag("qa.guru")
 public class LoginSpec {
 
     public static ResponseSpecification successfulLoginResponseSpec = new ResponseSpecBuilder()

@@ -1,12 +1,14 @@
 package tests;
 
 import models.login.*;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import tools.jackson.dataformat.xml.XmlMapper;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static tests.TestData.*;
 
+@Tag("qa.guru")
 public class LoginTests extends TestBase {
 
     @Test
