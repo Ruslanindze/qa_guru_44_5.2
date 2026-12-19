@@ -9,7 +9,7 @@ import static specs.clubs.ClubsSpec.successfulClubsListResponseSpec;
 
 public class ClubsApiClient {
 
-    @Step("Получение списка клубов GET /clubs/")
+    @Step("GET /clubs/ | Получение списка клубов")
     public ClubsListResponseModel getClubs() {
         return given(clubsRequestSpec)
                 .when()
