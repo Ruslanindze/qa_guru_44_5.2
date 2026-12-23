@@ -1,8 +1,8 @@
 package tests.examples;
 
 import models.login.LoginBodyModel;
-import models.login.SuccessfulLoginResponseModel;
-import models.login.WrongCredentialsLoginResponseModel;
+import models.login.SuccessfulLoginRsModel;
+import models.login.WrongCredentialsLoginRsModel;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import tests.TestBase;
@@ -25,7 +25,7 @@ public class LoginTests_without_specs extends TestBase {
     public void successfulLoginTest(){
         LoginBodyModel loginData = new LoginBodyModel(username, password);
 
-        SuccessfulLoginResponseModel loginResponse = given()
+        SuccessfulLoginRsModel loginResponse = given()
                 .log().all()
                 .contentType(JSON)
                 .body(loginData)
@@ -38,7 +38,7 @@ public class LoginTests_without_specs extends TestBase {
                 .body(matchesJsonSchemaInClasspath("schemas/login/successful_login_response_schema.json"))
                 .body("access", notNullValue())
                 .body("refresh", notNullValue())
-                .extract().as(SuccessfulLoginResponseModel.class);
+                .extract().as(SuccessfulLoginRsModel.class);
 
         String expectedTokenPath = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9";
         String actualAccess = loginResponse.access();
@@ -54,7 +54,7 @@ public class LoginTests_without_specs extends TestBase {
     public void wrongCredentialsLoginTest(){
         LoginBodyModel loginData = new LoginBodyModel(username, wrongPassword);
 
-        WrongCredentialsLoginResponseModel loginResponse = given()
+        WrongCredentialsLoginRsModel loginResponse = given()
                 .log().all()
                 .contentType(JSON)
                 .body(loginData)
@@ -67,7 +67,7 @@ public class LoginTests_without_specs extends TestBase {
                 .body(matchesJsonSchemaInClasspath(
                         "schemas/login/wrong_credentials_login_response_schema.json"))
                 .body("detail", notNullValue())
-                .extract().as(WrongCredentialsLoginResponseModel.class);
+                .extract().as(WrongCredentialsLoginRsModel.class);
 
         String expectedDetailError = "Invalid username or password.";
         String actualDetailError = loginResponse.detail();

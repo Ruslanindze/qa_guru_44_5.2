@@ -5,6 +5,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+import static io.qameta.allure.Allure.step;
 import static org.assertj.core.api.Assertions.assertThat;
 import static tests.TestData.*;
 
@@ -23,61 +24,91 @@ public class RegistrationTests extends TestBase {
 
     @Test
     public void successfulRegistrationTest() {
-        RegistrationBodyModel registrationData = new RegistrationBodyModel(username, password);
+        SuccessfulRegistrationRsModel registrationResponse = step("Успешная регистрация пользователя", () -> {
+            RegistrationBodyModel registrationData = new RegistrationBodyModel(username, password);
+            return api.users.register(registrationData);
+        });
 
-        SuccessfulRegistrationResponseModel registrationResponse = api.users.register(registrationData);
-
-        assertThat(registrationResponse.id()).isGreaterThan(0);
-        assertThat(registrationResponse.username()).isEqualTo(username);
-        assertThat(registrationResponse.firstName()).isEqualTo("");
-        assertThat(registrationResponse.lastName()).isEqualTo("");
-        assertThat(registrationResponse.email()).isEqualTo("");
-
-        assertThat(registrationResponse.remoteAddr()).matches(REGISTRATION_IP_REGEXP);
+        step("Проверка успешной регистрации пользователя", () -> {
+            step("Проверка поля id", () ->
+                assertThat(registrationResponse.id()).isGreaterThan(0));
+            step("Проверка поля username", () ->
+                assertThat(registrationResponse.username()).isEqualTo(username));
+            step("Проверка поля firstName", () ->
+                assertThat(registrationResponse.firstName()).isEqualTo(""));
+            step("Проверка поля lastName", () ->
+                assertThat(registrationResponse.lastName()).isEqualTo(""));
+            step("Проверка поля email", () ->
+                assertThat(registrationResponse.email()).isEqualTo(""));
+            step("Проверка поля remoteAddr", () ->
+                assertThat(registrationResponse.remoteAddr()).matches(REGISTRATION_IP_REGEXP));
+        });
     }
 
     @Test
     public void existingUserWrongRegistrationTest() {
         RegistrationBodyModel registrationData = new RegistrationBodyModel(username, password);
 
-        SuccessfulRegistrationResponseModel firstRegistrationResponse = api.users.register(registrationData);
+        SuccessfulRegistrationRsModel firstRegistrationResponse = step("Первая успешная регистрация пользователя", () -> {
+            return api.users.register(registrationData);
+        });
 
-        assertThat(firstRegistrationResponse.username()).isEqualTo(username);
+        step("Проверка 1-й успешной регистрации пользователя", () -> {
+            step("Проверка поля username", () ->
+                assertThat(firstRegistrationResponse.username()).isEqualTo(username));
+        });
 
-        ExistingUserResponseModel secondRegistrationResponse = api.users.registerExistingUser(registrationData);
+        ExistingUserRsModel secondRegistrationResponse = step("Попытка повторной регистрации пользователя", () -> {
+            return api.users.registerExistingUser(registrationData);
+        });
 
-        String actualError = secondRegistrationResponse.username().getFirst();
-        assertThat(actualError).isEqualTo(REGISTRATION_EXISTING_USER_ERROR);
+        step("Проверка обработки ошибки", () -> {
+            String actualError = secondRegistrationResponse.username().getFirst();
+            step("Проверка поля username", () ->
+                assertThat(actualError).isEqualTo(REGISTRATION_EXISTING_USER_ERROR));
+        });
     }
 
     // todo add more negative
     @Test
     public void errorWithVeryBigUserRegistrationTest() {
-        RegistrationAnyBodyModel registrationData = new RegistrationAnyBodyModel(REGISTRATION_VERY_BIG_NAME, password);
+        WrongBodyRegistrationRsModel registrationResponse = step("Регистрация пользователя с очень большим именем", () -> {
+            RegistrationAnyBodyModel registrationData = new RegistrationAnyBodyModel(REGISTRATION_VERY_BIG_NAME, password);
+            return api.users.registerWithWrongBody(registrationData);
+        });
 
-        WrongBodyRegistrationRsModel registrationResponse = api.users.registerWithWrongBody(registrationData);
-
-        String actualDetailError = registrationResponse.username().getFirst();
-        assertThat(actualDetailError).matches(PATTERN_VERY_BIG_FIELD);
+        step("Проверка обработки ошибки", () -> {
+            String actualDetailError = registrationResponse.username().getFirst();
+            step("Проверка поля username", () ->
+                assertThat(actualDetailError).matches(PATTERN_VERY_BIG_FIELD));
+        });
     }
 
     @Test
     public void errorWithIncorrectTypePasswordRegistrationTest() {
-        RegistrationAnyBodyModel registrationData = new RegistrationAnyBodyModel(username, false);
+        WrongBodyRegistrationRsModel registrationResponse = step("Регистрация пользователя без пароля", () -> {
+            RegistrationAnyBodyModel registrationData = new RegistrationAnyBodyModel(username, false);
+            return api.users.registerWithWrongBody(registrationData);
+        });
 
-        WrongBodyRegistrationRsModel registrationResponse = api.users.registerWithWrongBody(registrationData);
-
-        String actualDetailError = registrationResponse.password().getFirst();
-        assertThat(actualDetailError).isEqualTo(WRONG_FIELD_TYPE_NOT_VALID);
+        step("Проверка обработки ошибки", () -> {
+            String actualDetailError = registrationResponse.password().getFirst();
+            step("Проверка поля password", () ->
+                assertThat(actualDetailError).isEqualTo(WRONG_FIELD_TYPE_NOT_VALID));
+        });
     }
 
     @Test
     public void errorWithVeryBigPasswordRegistrationTest() {
-        RegistrationAnyBodyModel registrationData = new RegistrationAnyBodyModel(username, REGISTRATION_VERY_BIG_PASSWORD);
+        WrongBodyRegistrationRsModel registrationResponse = step("Регистрация пользователя с очень большим паролем", () -> {
+            RegistrationAnyBodyModel registrationData = new RegistrationAnyBodyModel(username, REGISTRATION_VERY_BIG_PASSWORD);
+            return api.users.registerWithWrongBody(registrationData);
+        });
 
-        WrongBodyRegistrationRsModel registrationResponse = api.users.registerWithWrongBody(registrationData);
-
-        String actualDetailError = registrationResponse.password().getFirst();
-        assertThat(actualDetailError).matches(PATTERN_VERY_BIG_FIELD);
+        step("Проверка обработки ошибки", () -> {
+            String actualDetailError = registrationResponse.password().getFirst();
+            step("Проверка поля password", () ->
+                assertThat(actualDetailError).matches(PATTERN_VERY_BIG_FIELD));
+        });
     }
 }

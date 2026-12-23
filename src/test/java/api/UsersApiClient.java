@@ -12,7 +12,7 @@ import static specs.user.UpdateSpec.*;
 public class UsersApiClient {
 
     @Step("POST /users/register/ | Регистрация пользователя")
-    public SuccessfulRegistrationResponseModel register(RegistrationBodyModel body) {
+    public SuccessfulRegistrationRsModel register(RegistrationBodyModel body) {
         return given(baseRequestSpec)
                 .body(body)
                 .when()
@@ -20,11 +20,11 @@ public class UsersApiClient {
                 .then()
                 .spec(successfulRegistrationResponseSpec)
                 .extract()
-                .as(SuccessfulRegistrationResponseModel.class);
+                .as(SuccessfulRegistrationRsModel.class);
     }
 
     @Step("POST /users/register/ | Регистрация существующего пользователя")
-    public ExistingUserResponseModel registerExistingUser(RegistrationBodyModel body) {
+    public ExistingUserRsModel registerExistingUser(RegistrationBodyModel body) {
         return given(baseRequestSpec)
                 .body(body)
                 .when()
@@ -32,7 +32,7 @@ public class UsersApiClient {
                 .then()
                 .spec(existingUserRegistrationResponseSpec)
                 .extract()
-                .as(ExistingUserResponseModel.class);
+                .as(ExistingUserRsModel.class);
     }
 
     @Step("POST /users/register/ | Регистрация с ошибочным телом запроса")

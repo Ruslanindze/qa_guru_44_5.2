@@ -17,7 +17,7 @@ import static specs.logout.LogoutSpec.*;
 public class AuthApiClient {
 
     @Step("POST /auth/token/ | Авторизация и получение токенов")
-    public SuccessfulLoginResponseModel login(LoginBodyModel loginBody) {
+    public SuccessfulLoginRsModel login(LoginBodyModel loginBody) {
         return given(baseRequestSpec)
                 .body(loginBody)
                 .when()
@@ -25,7 +25,7 @@ public class AuthApiClient {
                 .then()
                 .spec(successfulLoginResponseSpec)
                 .extract()
-                .as(SuccessfulLoginResponseModel.class);
+                .as(SuccessfulLoginRsModel.class);
     }
 
     @Step("POST /auth/token/ | Авторизация и получение токена access")
@@ -53,7 +53,7 @@ public class AuthApiClient {
     }
 
     @Step("POST /auth/token/ | Авторизация с некорректными кредами")
-    public WrongCredentialsLoginResponseModel loginWrongCredentials(LoginBodyModel loginBody) {
+    public WrongCredentialsLoginRsModel loginWrongCredentials(LoginBodyModel loginBody) {
         return given(baseRequestSpec)
                 .body(loginBody)
                 .when()
@@ -61,11 +61,11 @@ public class AuthApiClient {
                 .then()
                 .spec(wrongCredentialsLoginResponseSpec)
                 .extract()
-                .as(WrongCredentialsLoginResponseModel.class);
+                .as(WrongCredentialsLoginRsModel.class);
     }
 
     @Step("POST /auth/token/ | Авторизация с некорректным телом запроса")
-    public WrongBodyLoginResponseModel loginWrongBody(LoginAnyBodyModel loginBody) {
+    public WrongBodyLoginRsModel loginWrongBody(LoginAnyBodyModel loginBody) {
         return given(baseRequestSpec)
                 .body(loginBody)
                 .when()
@@ -73,11 +73,11 @@ public class AuthApiClient {
                 .then()
                 .spec(wrongBodyLoginResponseSpec)
                 .extract()
-                .as(WrongBodyLoginResponseModel.class);
+                .as(WrongBodyLoginRsModel.class);
     }
 
     @Step("POST /auth/token/ | Авторизация с xml-контентом")
-    public WrongCredentialsLoginResponseModel loginXmlContentType(String xmlBody) {
+    public WrongCredentialsLoginRsModel loginXmlContentType(String xmlBody) {
         return given(baseRequestXmlSpec)
                 .body(xmlBody)
                 .when()
@@ -85,7 +85,7 @@ public class AuthApiClient {
                 .then()
                 .spec(wrongContentTypeLoginResponseSpec)
                 .extract()
-                .as(WrongCredentialsLoginResponseModel.class);
+                .as(WrongCredentialsLoginRsModel.class);
     }
 
     @Step("POST /auth/logout/ | Отправка запроса logout")

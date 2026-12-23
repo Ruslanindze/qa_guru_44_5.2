@@ -7,6 +7,7 @@ import org.junit.jupiter.api.*;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import static io.qameta.allure.Allure.step;
 import static org.assertj.core.api.Assertions.assertThat;
 import static tests.TestData.*;
 
@@ -37,12 +38,19 @@ public class UpdateUserTests extends TestBase {
                     .withLastName(FULL_UPD_LAST_NAME)
                     .withEmail(FULL_UPD_EMAIL)
                     .build();
-            FullUpdateUserRsBodyModel response = api.users.fullUpdateUser(accessToken, rqBody);
+            FullUpdateUserRsBodyModel response = step("Полное обновление профиля пользователя", () ->
+                    api.users.fullUpdateUser(accessToken, rqBody));
 
-            assertThat(response.getUsername()).isEqualTo(rqBody.getUsername());
-            assertThat(response.getFirstName()).isEqualTo(rqBody.getFirstName());
-            assertThat(response.getLastName()).isEqualTo(rqBody.getLastName());
-            assertThat(response.getEmail()).isEqualTo(rqBody.getEmail());
+            step("Проверка обновленных полей профиля", () -> {
+                step("Проверка поля username", () ->
+                    assertThat(response.getUsername()).isEqualTo(rqBody.getUsername()));
+                step("Проверка поля firstName", () ->
+                    assertThat(response.getFirstName()).isEqualTo(rqBody.getFirstName()));
+                step("Проверка поля lastName", () ->
+                    assertThat(response.getLastName()).isEqualTo(rqBody.getLastName()));
+                step("Проверка поля email", () ->
+                    assertThat(response.getEmail()).isEqualTo(rqBody.getEmail()));
+            });
         }
 
         @Test
@@ -53,9 +61,13 @@ public class UpdateUserTests extends TestBase {
                     .withLastName(FULL_UPD_LAST_NAME)
                     .withEmail(FULL_UPD_EMAIL)
                     .build();
-            BadFullUpdateUserWithoutTokenRs response = api.users.fullUpdateUserWithoutBearerToken(rqBody);
+            BadFullUpdateUserWithoutTokenRs response = step("Полное обновление профиля без токена", () ->
+                    api.users.fullUpdateUserWithoutBearerToken(rqBody));
 
-            assertThat(response.detail()).isEqualTo(FULL_UPD_AUTH_NOT_PROVIDED);
+            step("Проверка обработки ошибки", () -> {
+                step("Проверка поля detail", () ->
+                    assertThat(response.detail()).isEqualTo(FULL_UPD_AUTH_NOT_PROVIDED));
+            });
         }
 
 
@@ -71,9 +83,14 @@ public class UpdateUserTests extends TestBase {
             // Обнуляем поле
             rqBody.setFieldByName(field, null);
 
-            BadFullUpdateUserWithoutReqFieldRs response = api.users.fullUpdateUserWithoutRequiredField(accessToken, rqBody, field);
+            BadFullUpdateUserWithoutReqFieldRs response = step(
+                    "Полное обновление профиля без обязательного поля | " + field, () ->
+                            api.users.fullUpdateUserWithoutRequiredField(accessToken, rqBody, field));
 
-            assertThat(response.getFieldByName(field).getFirst()).isEqualTo(FULL_UPD_REQ_FIELD_NULL);
+            step("Проверка обработки ошибки", () -> {
+                step("Проверка поля " + field, () ->
+                    assertThat(response.getFieldByName(field).getFirst()).isEqualTo(FULL_UPD_REQ_FIELD_NULL));
+            });
         }
     }
 
@@ -89,21 +106,29 @@ public class UpdateUserTests extends TestBase {
                     .withLastName(FULL_UPD_LAST_NAME)
                     .withEmail(FULL_UPD_EMAIL)
                     .build();
-            api.users.fullUpdateUser(accessToken, rqBodyFullUpdate);
+            step("Предустановка: полное обновление профиля", () ->
+                    api.users.fullUpdateUser(accessToken, rqBodyFullUpdate));
 
             // Тестовое воздействие
             PartUpdateUserRqBodyModel rqBodyPartUpdate = PartUpdateUserRqBodyModel.builder()
                     .withFirstName(PART_UPD_FIRST_NAME)
                     .withEmail(PART_UPD_EMAIL)
                     .build();
-            PartUpdateUserRsBodyModel response = api.users.partUpdateUser(accessToken, rqBodyPartUpdate);
+            PartUpdateUserRsBodyModel response = step("Частичное обновление профиля пользователя", () ->
+                    api.users.partUpdateUser(accessToken, rqBodyPartUpdate));
 
-            // Проверка полей, которые НЕ изменились
-            assertThat(response.getUsername()).isEqualTo(rqBodyFullUpdate.getUsername());
-            assertThat(response.getLastName()).isEqualTo(rqBodyFullUpdate.getLastName());
-            // Проверка полей, которые изменились
-            assertThat(response.getFirstName()).isEqualTo(rqBodyPartUpdate.getFirstName());
-            assertThat(response.getEmail()).isEqualTo(rqBodyPartUpdate.getEmail());
+            step("Проверка полей профиля после частичного обновления", () -> {
+                // Проверка полей, которые НЕ изменились
+                step("Проверка поля username (не изменился)", () ->
+                    assertThat(response.getUsername()).isEqualTo(rqBodyFullUpdate.getUsername()));
+                step("Проверка поля lastName (не изменился)", () ->
+                    assertThat(response.getLastName()).isEqualTo(rqBodyFullUpdate.getLastName()));
+                // Проверка полей, которые изменились
+                step("Проверка поля firstName (изменился)", () ->
+                    assertThat(response.getFirstName()).isEqualTo(rqBodyPartUpdate.getFirstName()));
+                step("Проверка поля email (изменился)", () ->
+                    assertThat(response.getEmail()).isEqualTo(rqBodyPartUpdate.getEmail()));
+            });
         }
 
         @Test
@@ -115,17 +140,24 @@ public class UpdateUserTests extends TestBase {
                     .withLastName(FULL_UPD_LAST_NAME)
                     .withEmail(FULL_UPD_EMAIL)
                     .build();
-            api.users.fullUpdateUser(accessToken, rqBodyFullUpdate);
+            step("Предустановка: полное обновление профиля", () ->
+                    api.users.fullUpdateUser(accessToken, rqBodyFullUpdate));
 
             // Тестовое воздействие
             PartUpdateUserRqBodyModel rqBodyPartUpdate = PartUpdateUserRqBodyModel.builder().build();
-            PartUpdateUserRsBodyModel response = api.users.partUpdateUser(accessToken, rqBodyPartUpdate);
+            PartUpdateUserRsBodyModel response = step("Частичное обновление профиля с пустым телом запроса", () ->
+                    api.users.partUpdateUser(accessToken, rqBodyPartUpdate));
 
-            // Проверка того, что поля не изменились
-            assertThat(response.getUsername()).isEqualTo(rqBodyFullUpdate.getUsername());
-            assertThat(response.getFirstName()).isEqualTo(rqBodyFullUpdate.getFirstName());
-            assertThat(response.getLastName()).isEqualTo(rqBodyFullUpdate.getLastName());
-            assertThat(response.getEmail()).isEqualTo(rqBodyFullUpdate.getEmail());
+            step("Проверка того, что поля не изменились", () -> {
+                step("Проверка поля username", () ->
+                    assertThat(response.getUsername()).isEqualTo(rqBodyFullUpdate.getUsername()));
+                step("Проверка поля firstName", () ->
+                    assertThat(response.getFirstName()).isEqualTo(rqBodyFullUpdate.getFirstName()));
+                step("Проверка поля lastName", () ->
+                    assertThat(response.getLastName()).isEqualTo(rqBodyFullUpdate.getLastName()));
+                step("Проверка поля email", () ->
+                    assertThat(response.getEmail()).isEqualTo(rqBodyFullUpdate.getEmail()));
+            });
         }
 
         @Test
@@ -136,21 +168,28 @@ public class UpdateUserTests extends TestBase {
                     .withLastName(FULL_UPD_LAST_NAME)
                     .withEmail(FULL_UPD_EMAIL)
                     .build();
-            api.users.fullUpdateUser(accessToken, rqBodyFullUpdate);
+            step("Предустановка: полное обновление профиля", () ->
+                    api.users.fullUpdateUser(accessToken, rqBodyFullUpdate));
 
             // Тестовое воздействие
             PartUpdateUserRqBodyModel rqBodyPartUpdate = PartUpdateUserRqBodyModel.builder().build();
-            BadPartUpdateUserWithInvalidTokenRs response = api.users
-                    .partUpdateUserWithInvalidToken(NOT_VALID_ACCESS_TOKEN, rqBodyPartUpdate);
+            BadPartUpdateUserWithInvalidTokenRs response = step("Частичное обновление профиля с невалидным токеном", () ->
+                    api.users.partUpdateUserWithInvalidToken(NOT_VALID_ACCESS_TOKEN, rqBodyPartUpdate));
 
-            // Проверка тела ответа с ошибкой
-            assertThat(response.getDetail()).isEqualTo(UPD_DETAIL_INVALID_TOKEN);
-            assertThat(response.getCode()).isEqualTo(UPD_DETAIL_INVALID_CODE);
+            step("Проверка обработки ошибки", () -> {
+                step("Проверка поля detail", () ->
+                    assertThat(response.getDetail()).isEqualTo(UPD_DETAIL_INVALID_TOKEN));
+                step("Проверка поля code", () ->
+                    assertThat(response.getCode()).isEqualTo(UPD_DETAIL_INVALID_CODE));
 
-            BadPartUpdateUserWithInvalidTokenRs.Message message = response.getMessages().getFirst();
-            assertThat(message.getTokenClass()).isEqualTo(MESSAGE_TOKEN_CLASS);
-            assertThat(message.getTokenType()).isEqualTo(MESSAGE_TOKEN_TYPE);
-            assertThat(message.getMessage()).isEqualTo(M_MESSAGE_INVALID_TOKEN);
+                BadPartUpdateUserWithInvalidTokenRs.Message message = response.getMessages().getFirst();
+                step("Проверка поля tokenClass", () ->
+                    assertThat(message.getTokenClass()).isEqualTo(MESSAGE_TOKEN_CLASS));
+                step("Проверка поля tokenType", () ->
+                    assertThat(message.getTokenType()).isEqualTo(MESSAGE_TOKEN_TYPE));
+                step("Проверка поля message", () ->
+                    assertThat(message.getMessage()).isEqualTo(M_MESSAGE_INVALID_TOKEN));
+            });
         }
     }
 }
